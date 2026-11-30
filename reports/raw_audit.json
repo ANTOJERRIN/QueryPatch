@@ -1,0 +1,63 @@
+{
+  "querypatch_sqlite_edge_cases.jsonl": {
+    "sha256": "04db5f299000bf263d0bf4c8f8759a90a5c883d484f4feca3f4a63ef956ae379",
+    "counts": {
+      "rows": 5000,
+      "no_change_explanation": 620,
+      "compile_or_schema_error": 22,
+      "flagged_rows": 97,
+      "invalid_json": 68,
+      "sqlite_claim_review": 7
+    },
+    "statuses": {
+      "fixed": 4882,
+      "needs_clarification": 50
+    },
+    "error_types": {
+      "join": 737,
+      "date_range": 278,
+      "null_handling": 732,
+      "duplicates": 549,
+      "aggregation": 1000,
+      "column": 52,
+      "none": 698,
+      "ordering": 288,
+      "numeric_logic": 366,
+      "subquery": 149,
+      "ambiguity": 58,
+      "logic": 1,
+      "syntax": 24
+    }
+  },
+  "sqlite_query_repair.jsonl": {
+    "sha256": "736dd7a43bc828fbe312f5b2706f422cc52d46cd3937bb177444fec4b8ee504a",
+    "counts": {
+      "rows": 1000,
+      "no_change_explanation": 448,
+      "invalid_json": 39,
+      "flagged_rows": 50,
+      "sqlite_claim_review": 7,
+      "compile_or_schema_error": 4
+    },
+    "statuses": {
+      "fixed": 942,
+      "needs_clarification": 19
+    },
+    "error_types": {
+      "none": 489,
+      "aggregation": 135,
+      "join": 72,
+      "null_handling": 94,
+      "duplicates": 49,
+      "numeric_logic": 26,
+      "syntax": 13,
+      "date_range": 19,
+      "column": 23,
+      "ambiguity": 13,
+      "ordering": 11,
+      "logic_error": 1,
+      "subquery": 14,
+      "logic": 2
+    }
+  }
+}

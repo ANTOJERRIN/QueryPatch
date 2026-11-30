@@ -1,0 +1,35 @@
+{
+  "seed": 20261130,
+  "system_prompt": "You are QueryPatch, a SQLite 3 read-only query repair assistant. Use only the supplied schema and intent. Return exactly one JSON object with status (fixed or needs_clarification), corrected_sql (string or null), explanation (concise English), and error_type (string). Ask for clarification when a necessary fact is missing. Preserve already correct queries. Do not claim execution or fabricate tables, columns, or results.",
+  "train_rows": 1440,
+  "dev_rows": 288,
+  "train_schema_groups": 120,
+  "dev_schema_groups": 24,
+  "templates": [
+    "null_filter",
+    "null_anti_join",
+    "left_count",
+    "left_filter",
+    "fanout",
+    "entity_grouping",
+    "duplicates",
+    "real_division",
+    "date_boundary",
+    "all_ties",
+    "already_correct",
+    "clarification"
+  ],
+  "reference_fixture_checks": 4752,
+  "broken_candidates_detected": 1440,
+  "limitations": [
+    "Hand-authored template coverage only; not validation of the 6000 exported examples.",
+    "Train/dev schema names are disjoint; table structure and semantic templates are shared.",
+    "Development data only. No independent final-test score or trained-model result exists.",
+    "The contract uses status=fixed with error_type=none for already-correct SQL."
+  ],
+  "sha256": {
+    "train.jsonl": "47b003a1254cd90ab039e652e6f6163fe788642ea9b3572656f85807ade48f6e",
+    "dev.jsonl": "0bc2edf9fe2999077470d4eebdc3e05fb1e6692decb9437aa4a79b49dc7793f5",
+    "fixtures.jsonl": "bae6a6389d23ecbcfc63a96d530bdb671e178fe386aef92805139b9774036dc4"
+  }
+}

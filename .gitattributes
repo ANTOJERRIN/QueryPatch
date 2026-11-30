@@ -1,0 +1,4 @@
+# Preserve exported dataset bytes so the recorded SHA-256 hashes remain valid.
+data/** -text
+reports/** -text
+screenshots/** -text

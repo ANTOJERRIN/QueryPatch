@@ -62,4 +62,48 @@ The controlled dataset shares its table structure and repair patterns across tra
 - **Python and SQLite:** local data checks and executable query tests.
 - **AI-assisted development:** implementation and documentation support.
 
-QueryPatch is a work in progress. This repository currently introduces the product; code, release artifacts, and trained weights will be added as the build progresses.
+## Run the project checks
+
+Use Python 3.10 or newer with SQLite support. All scripts use the Python standard library; no API keys or extra packages are needed for the offline checks. Run these commands from the repository root:
+
+```sh
+python querypatch.py self-check
+python audit_dataset.py
+python verify_raw_findings.py
+python build_grounded_data.py
+python score_grounded.py self-check
+python score_grounded.py export
+```
+
+The generator recreates the controlled training data and checks its reference answers. The scorer's self-check uses reference answers and deliberately broken queries; it does not evaluate a trained model.
+
+To evaluate actual saved model responses, use one JSON object per line:
+
+```json
+{"id":"an-id-from-dev_prompts.jsonl","output":{"status":"fixed","corrected_sql":"SELECT ...;","explanation":"...","error_type":"..."}}
+```
+
+```sh
+python score_grounded.py score predictions.jsonl --model "exact-model-and-revision" --output reports/base_score.json
+```
+
+Missing predictions count as failures. Unknown or duplicate IDs are rejected. The current scorer checks output format and query results on fictional fixtures; it does not grade explanation quality.
+
+## Repository contents
+
+| Location | Contents |
+| --- | --- |
+| `querypatch.py` | Original eight-case SQLite smoke evaluator |
+| `build_grounded_data.py` | Reproducible controlled dataset generator and fixture checks |
+| `score_grounded.py` | Development-prompt export and saved-prediction scoring |
+| `audit_dataset.py` | Structural and SQL compilation audit of raw exports |
+| `verify_raw_findings.py` | Two executable checks of reviewed raw-data errors |
+| `data/raw/` | Original generated exports; review required before training |
+| `data/grounded/` | Training/development pairs, fixtures, prompts, and manifest |
+| `reports/` | Audit findings and the recorded platform checkpoint |
+| `screenshots/` | Screenshots of the dataset work in Adaption |
+| [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) | Current progress and limitations |
+
+The Adaption-hosted workbench is separate from these offline tools. This repository does not yet contain a standalone web-app implementation, a trained checkpoint, or model-accuracy results.
+
+QueryPatch is a work in progress. Trained weights and model-release documentation will be added after training and evaluation.

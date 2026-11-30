@@ -1,0 +1,48 @@
+[
+  {
+    "dataset": "querypatch_sqlite_edge_cases.jsonl",
+    "source_line": 1,
+    "finding": "The proposed repair merges different categories with the same name.",
+    "fixture_sql": "INSERT INTO categories VALUES(1,'Shared'),(2,'Shared'),(3,'Empty');INSERT INTO items VALUES(10,1,5),(11,1,7),(12,2,3);",
+    "expected_rows": [
+      [
+        "Shared",
+        12
+      ],
+      [
+        "Shared",
+        3
+      ],
+      [
+        "Empty",
+        0
+      ]
+    ],
+    "actual_rows": [
+      [
+        "Empty",
+        0
+      ],
+      [
+        "Shared",
+        15.0
+      ]
+    ],
+    "interpretation": "The task asks for each category; category ids distinguish entities. The generated repair retains GROUP BY category_name."
+  },
+  {
+    "dataset": "querypatch_sqlite_edge_cases.jsonl",
+    "source_line": 907,
+    "finding": "The explanation incorrectly says SQLite requires an alias on every derived table.",
+    "candidate_executes": true,
+    "candidate_and_repair_rows": [
+      [
+        1,
+        2
+      ]
+    ],
+    "fixture_sql": "INSERT INTO clubs VALUES(1,'Books');INSERT INTO members VALUES(1,1,'2023-02-01'),(2,1,'2023-02-01');",
+    "explanation": "SQLite requires every derived table in the FROM clause to have an alias. The alias 'AS sub' was added to the subquery to resolve this syntax error.",
+    "interpretation": "Both versions execute and return the same rows; the claimed missing-alias syntax error is absent."
+  }
+]
