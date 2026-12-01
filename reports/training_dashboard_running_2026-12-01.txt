@@ -1,0 +1,136 @@
+- main:
+  - link "adaption home":
+    - /url: /app
+  - link:
+    - /url: /app?tab=build
+  - link:
+    - /url: /app/dashboard
+  - link:
+    - /url: /app/chat
+  - link:
+    - /url: /app/history
+  - link:
+    - /url: https://docs.adaptionlabs.ai/
+  - link:
+    - /url: /app/settings?tab=teams
+  - button:
+  - link "J":
+    - /url: /app/settings
+    - generic: J
+  - link:
+    - /url: /app/plans
+  - link:
+    - /url: /app/settings
+  - button:
+  - button "Change location":
+    - text: Bengaluru, KA
+  - button "Switch temperature unit, currently in degrees Celsius":
+    - text: 20° C
+  - generic: Build castles from clouds
+  - paragraph:
+    - text: Welcome back,
+    - generic: Jerru!
+  - paragraph: Data & AutoScientist Runs
+  - button:
+  - textbox "Status"
+  - button:
+  - textbox
+  - textbox "Type"
+  - button:
+  - textbox
+  - textbox "Search datasets":
+    - /placeholder: Search
+  - table:
+    - rowgroup:
+      - row "NAME TYPE DESCRIPTION DATE ADAPTIVE DATA AUTOSCIENTIST INTERFACE":
+        - columnheader "NAME"
+        - columnheader "TYPE"
+        - columnheader "DESCRIPTION"
+        - columnheader "DATE"
+        - columnheader "ADAPTIVE DATA"
+        - columnheader "AUTOSCIENTIST"
+        - columnheader "INTERFACE"
+    - rowgroup:
+      - 'row "QueryPatch_SQLite_Repair_v1_1440 2 versions Original This dataset contains pairs of SQLite prompts with candidate SQL queries and their corresponding corrections or clarifications. Each sample includes a schema, a natural language task, an initial SQL attempt, and a completion detailing the fix, explanation, and error type. The content covers common SQL pitfalls such as aggregation errors, join duplicates, null handling, and date range logic. 11/30/26 Gain: 1.1% Success View Running Create"':
+        - cell "QueryPatch_SQLite_Repair_v1_1440 2 versions":
+          - button:
+          - generic: QueryPatch_SQLite_Repair_v1_1440
+          - paragraph: 2 versions
+        - cell "Original":
+          - generic: Original
+        - cell "This dataset contains pairs of SQLite prompts with candidate SQL queries and their corresponding corrections or clarifications. Each sample includes a schema, a natural language task, an initial SQL attempt, and a completion detailing the fix, explanation, and error type. The content covers common SQL pitfalls such as aggregation errors, join duplicates, null handling, and date range logic.":
+          - generic "This dataset contains pairs of SQLite prompts with candidate SQL queries and their corresponding corrections or clarifications. Each sample includes a schema, a natural language task, an initial SQL attempt, and a completion detailing the fix, explanation, and error type. The content covers common SQL pitfalls such as aggregation errors, join duplicates, null handling, and date range logic."
+        - cell "11/30/26"
+        - 'cell "Gain: 1.1% Success View"':
+          - paragraph: "Gain: 1.1%"
+          - generic: Success
+          - link "View":
+            - /url: /app/dataset/3780c9eb-4068-40f8-a4ca-6bb187687eac
+            - text: View
+        - cell "Running":
+          - generic: Running
+        - cell "Create":
+          - link "Create":
+            - /url: /app/dataset/3780c9eb-4068-40f8-a4ca-6bb187687eac/create-interface?variant=experiment
+            - generic: Create
+      - row "QueryPatch_EdgeCases_5000_NEEDS_REVIEW Invented This instruction dataset focuses on identifying and repairing complex SQLite 3 read-only query edge cases across various domain schemas. Each prompt provides detailed task specifications, table schema definitions, and a candidate SQL query containing potential logical faults or ambiguities. Outputs are structured as JSON objects containing the repair status, corrected SQL statement, concise explanation, and standardized error classification. 11/29/26 Success View Configure Create":
+        - cell "QueryPatch_EdgeCases_5000_NEEDS_REVIEW":
+          - generic: QueryPatch_EdgeCases_5000_NEEDS_REVIEW
+        - cell "Invented":
+          - generic: Invented
+        - cell "This instruction dataset focuses on identifying and repairing complex SQLite 3 read-only query edge cases across various domain schemas. Each prompt provides detailed task specifications, table schema definitions, and a candidate SQL query containing potential logical faults or ambiguities. Outputs are structured as JSON objects containing the repair status, corrected SQL statement, concise explanation, and standardized error classification.":
+          - generic "This instruction dataset focuses on identifying and repairing complex SQLite 3 read-only query edge cases across various domain schemas. Each prompt provides detailed task specifications, table schema definitions, and a candidate SQL query containing potential logical faults or ambiguities. Outputs are structured as JSON objects containing the repair status, corrected SQL statement, concise explanation, and standardized error classification."
+        - cell "11/29/26"
+        - cell "Success View":
+          - generic: Success
+          - link "View":
+            - /url: /app/dataset/07f6273c-865d-440f-8bab-8db133e6d702
+            - text: View
+        - cell "Configure":
+          - button "Configure":
+            - text: Configure
+        - cell "Create":
+          - link "Create":
+            - /url: /app/dataset/07f6273c-865d-440f-8bab-8db133e6d702/create-interface?variant=dataset
+            - generic: Create
+      - row "QueryPatch_Generated_1000_NEEDS_REVIEW Invented This dataset provides instruction-tuning pairs for debugging and repairing SQLite 3 read-only queries. Each prompt includes a relational schema, an intended task specification, and a candidate SQL query representing faulty logic, correct code, or ambiguous requirements. Responses are formatted as structured JSON objects containing repair decisions, corrected SQL statements, error classifications, and brief explanatory notes. 11/29/26 Success View Configure Create":
+        - cell "QueryPatch_Generated_1000_NEEDS_REVIEW":
+          - generic: QueryPatch_Generated_1000_NEEDS_REVIEW
+        - cell "Invented":
+          - generic: Invented
+        - cell "This dataset provides instruction-tuning pairs for debugging and repairing SQLite 3 read-only queries. Each prompt includes a relational schema, an intended task specification, and a candidate SQL query representing faulty logic, correct code, or ambiguous requirements. Responses are formatted as structured JSON objects containing repair decisions, corrected SQL statements, error classifications, and brief explanatory notes.":
+          - generic "This dataset provides instruction-tuning pairs for debugging and repairing SQLite 3 read-only queries. Each prompt includes a relational schema, an intended task specification, and a candidate SQL query representing faulty logic, correct code, or ambiguous requirements. Responses are formatted as structured JSON objects containing repair decisions, corrected SQL statements, error classifications, and brief explanatory notes."
+        - cell "11/29/26"
+        - cell "Success View":
+          - generic: Success
+          - link "View":
+            - /url: /app/dataset/b5a07dfa-f943-4e35-900d-1e02a9e63c70
+            - text: View
+        - cell "Configure":
+          - button "Configure":
+            - text: Configure
+        - cell "Create":
+          - link "Create":
+            - /url: /app/dataset/b5a07dfa-f943-4e35-900d-1e02a9e63c70/create-interface?variant=dataset
+            - generic: Create
+      - row "QueryPatch_Pilot_v0_100_DO_NOT_TRAIN Invented This instruction-tuning dataset contains paired prompts and structured JSON responses for repairing SQLite 3 queries. Prompts provide compact table schemas, user query tasks, candidate SQL statements, and optional execution error messages. Responses output a structured JSON object containing correction status, corrected read-only SQL, error categorization, and concise explanatory feedback. 11/29/26 Success View Configure View":
+        - cell "QueryPatch_Pilot_v0_100_DO_NOT_TRAIN":
+          - generic: QueryPatch_Pilot_v0_100_DO_NOT_TRAIN
+        - cell "Invented":
+          - generic: Invented
+        - cell "This instruction-tuning dataset contains paired prompts and structured JSON responses for repairing SQLite 3 queries. Prompts provide compact table schemas, user query tasks, candidate SQL statements, and optional execution error messages. Responses output a structured JSON object containing correction status, corrected read-only SQL, error categorization, and concise explanatory feedback.":
+          - generic "This instruction-tuning dataset contains paired prompts and structured JSON responses for repairing SQLite 3 queries. Prompts provide compact table schemas, user query tasks, candidate SQL statements, and optional execution error messages. Responses output a structured JSON object containing correction status, corrected read-only SQL, error categorization, and concise explanatory feedback."
+        - cell "11/29/26"
+        - cell "Success View":
+          - generic: Success
+          - link "View":
+            - /url: /app/dataset/1eb2047d-1abc-476c-92ab-bcfbabc8eadd
+            - text: View
+        - cell "Configure":
+          - button "Configure":
+            - text: Configure
+        - cell "View":
+          - link "View":
+            - /url: /app/chat/eeb94b55-123b-432e-8e4e-eba35b9e4843/interface/13565f4c-30d0-4b76-a0df-4fd6d24c116e
+            - generic: View
+  - region "Notifications alt+T"

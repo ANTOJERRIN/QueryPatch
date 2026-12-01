@@ -24,12 +24,18 @@ QueryPatch is being built using Adaption for the Adaptive Intelligence Challenge
 
 ## Remaining
 
-The first training run was launched on 1 December and the dashboard shows Running. Model: Qwen/Qwen3.5-2B; LoRA rank 16, alpha 32; three epochs; learning rate 0.00005. It uses Original prompt and Original completion from the original uploaded 1,440-row dataset, with both augmentation counts set to zero. The processed completion preview used free-form formatting, so it was excluded from this first run. Full export/revalidation of that processed version remains outstanding.
+The first training run was launched on 1 December and the dashboard subsequently showed Success. Model: Qwen/Qwen3.5-2B; LoRA rank 16, alpha 32; three epochs; learning rate 0.00005. It uses Original prompt and Original completion from the original uploaded 1,440-row dataset, with both augmentation counts set to zero. The processed completion preview used free-form formatting, so it was excluded from this first run. Full export/revalidation of that processed version remains outstanding.
 
 The activated AdaptYourWorld voucher quoted a total of 0 credits. The post-launch balance is 625 credits; no credits were charged today at this checkpoint. See reports/training_recipe_2026-12-01.json and reports/platform_checkpoint.json. No separate training-job ID was exposed in the observed dashboard.
 
-Training completion, output-checkpoint identity, base-model predictions, and model-improvement measurements remain outstanding. No trained weights have been released. Next: verify completion and compare the selected output model with the named base model under matching inference settings.
+Training is complete according to the dashboard, which reports a 79.8% gain. The meaning and evaluation basis of that platform metric have not yet been verified. Output-checkpoint identity, base-model predictions, and independent model-improvement measurements remain outstanding. No trained weights have been released. Next: inspect the completed run and compare the selected output model with the named base model under matching inference settings.
 
 Train and development schema names are disjoint, but their table structure and repair templates are shared. This development suite is not an independent final benchmark. Broader schemas and independently authored final tests remain necessary.
 
 The local checks use isolated fictional SQLite databases. They are development utilities, not a production SQL sandbox. Explanations are not automatically graded.
+
+## LinkedIn draft
+
+The updated post was saved as a native LinkedIn draft and reopened to verify the text. Actual adaption and HackCulture company mentions were selected. The post is not published. Screenshot attachment failed because the browser extension lacks file-URL access; the clipboard attempt did not attach an image. The captured success screenshot is preserved in this repository for later attachment.
+
+The dashboard cleanup only applied a search filter to the active entry. The three older entries are datasets and were not deleted; no archive/delete control was found.

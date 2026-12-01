@@ -43,13 +43,13 @@ As of **1 December 2026**:
 - Checked reference queries in **4,752 database-fixture executions**, comparing SQL results with independently calculated Python results.
 - Uploaded the training data and completed its Adaptive Data processing job in Adaption.
 
-**The first custom-model training run is running in Adaption:** Qwen3.5 2B with LoRA, three epochs, and the original 1,440 verified completions. Extra augmentation is disabled. The active AutoScientist voucher quoted 0 credits; the balance after launch is 625 credits. There is no measured model-improvement result or released custom checkpoint yet. The fixture checks validate reference examples, not model accuracy.
+**The first custom-model training run completed successfully in Adaption:** Qwen3.5 2B with LoRA, three epochs, and the original 1,440 verified completions. Extra augmentation is disabled. The active AutoScientist voucher quoted 0 credits; the balance after launch is 625 credits. The dashboard reports a 79.8% gain; this platform metric has not been independently verified on our development suite. No custom checkpoint has been exported or released yet. The fixture checks validate reference examples, not model accuracy.
 
 The controlled dataset shares its table structure and repair patterns across training and development. Broader testing is still needed.
 
 ## What comes next
 
-- Wait for the running job to finish and record the exact output checkpoint.
+- Inspect the completed run and record the exact output checkpoint.
 - Collect predictions from the named base model and the trained model with matching settings.
 - Compare both using the held-out development fixtures.
 - Export and revalidate rewritten data before considering it for later training.
@@ -107,3 +107,9 @@ Missing predictions count as failures. Unknown or duplicate IDs are rejected. Th
 The Adaption-hosted workbench is separate from these offline tools. This repository does not yet contain a standalone web-app implementation, a trained checkpoint, or model-accuracy results.
 
 QueryPatch is a work in progress. Trained weights and model-release documentation will be added after training and evaluation.
+
+## Latest build evidence
+
+![Adaption dashboard showing QueryPatch training success](screenshots/training_success_2026-12-01.png)
+
+The screenshot records the platform status and its reported gain. It does not establish independent test accuracy. A copy of the saved LinkedIn post text and its publication status is in [docs/LinkedIn_Draft_2026-12-01.md](docs/LinkedIn_Draft_2026-12-01.md).
