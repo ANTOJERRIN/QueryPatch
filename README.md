@@ -2,7 +2,7 @@
 
 **QueryPatch helps learners and developers find mistakes in SQLite queries and understand how to fix them.**
 
-This product is being built using **[Adaption](https://adaptionlabs.ai/)** as part of the **Adaptive Intelligence Challenge hosted on [HackCulture](https://hackculture.io/)**. Adaption is used for generating and processing training data, with AutoScientist model training planned next.
+This product is being built using **[Adaption](https://adaptionlabs.ai/)** as part of the **Adaptive Intelligence Challenge hosted on [HackCulture](https://hackculture.io/)**. Adaption is used for generating and processing training data, and AutoScientist model training.
 
 ## The problem
 
@@ -35,7 +35,7 @@ Suggested queries need review before use. The current workbench does not execute
 
 ## Progress so far
 
-As of **30 November 2026**:
+As of **1 December 2026**:
 
 - Built a baseline query-repair workbench in Adaption.
 - Audited 6,000 generated examples and identified data-quality issues.
@@ -43,16 +43,16 @@ As of **30 November 2026**:
 - Checked reference queries in **4,752 database-fixture executions**, comparing SQL results with independently calculated Python results.
 - Uploaded the training data and completed its Adaptive Data processing job in Adaption.
 
-**Custom model training has not started yet.** The workbench uses a baseline model, and there is no measured model-improvement result or released custom checkpoint yet. The fixture checks validate reference examples, not model accuracy.
+**The first custom-model training run is running in Adaption:** Qwen3.5 2B with LoRA, three epochs, and the original 1,440 verified completions. Extra augmentation is disabled. The active AutoScientist voucher quoted 0 credits; the balance after launch is 625 credits. There is no measured model-improvement result or released custom checkpoint yet. The fixture checks validate reference examples, not model accuracy.
 
 The controlled dataset shares its table structure and repair patterns across training and development. Broader testing is still needed.
 
 ## What comes next
 
-- Recheck Adaption's processed data against the verified examples.
-- Measure a named base model.
-- Run instruction tuning with AutoScientist.
-- Compare the trained model with the same baseline.
+- Wait for the running job to finish and record the exact output checkpoint.
+- Collect predictions from the named base model and the trained model with matching settings.
+- Compare both using the held-out development fixtures.
+- Export and revalidate rewritten data before considering it for later training.
 - Prepare reproducible results and model-release documentation.
 
 ## Built with

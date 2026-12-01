@@ -1,4 +1,4 @@
-# Build status — 30 November 2026
+# Build status — 1 December 2026
 
 QueryPatch is being built using Adaption for the Adaptive Intelligence Challenge hosted on HackCulture.
 
@@ -24,7 +24,11 @@ QueryPatch is being built using Adaption for the Adaptive Intelligence Challenge
 
 ## Remaining
 
-No custom model has been trained, no model improvement has been measured, and no trained weights have been released. Next: export and revalidate the processed data, establish a named base model and baseline predictions, run bounded instruction tuning, and evaluate the selected candidate.
+The first training run was launched on 1 December and the dashboard shows Running. Model: Qwen/Qwen3.5-2B; LoRA rank 16, alpha 32; three epochs; learning rate 0.00005. It uses Original prompt and Original completion from the original uploaded 1,440-row dataset, with both augmentation counts set to zero. The processed completion preview used free-form formatting, so it was excluded from this first run. Full export/revalidation of that processed version remains outstanding.
+
+The activated AdaptYourWorld voucher quoted a total of 0 credits. The post-launch balance is 625 credits; no credits were charged today at this checkpoint. See reports/training_recipe_2026-12-01.json and reports/platform_checkpoint.json. No separate training-job ID was exposed in the observed dashboard.
+
+Training completion, output-checkpoint identity, base-model predictions, and model-improvement measurements remain outstanding. No trained weights have been released. Next: verify completion and compare the selected output model with the named base model under matching inference settings.
 
 Train and development schema names are disjoint, but their table structure and repair templates are shared. This development suite is not an independent final benchmark. Broader schemas and independently authored final tests remain necessary.
 
