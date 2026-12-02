@@ -1,115 +1,75 @@
 # QueryPatch — SQLite Query Repair
 
-**QueryPatch helps learners and developers find mistakes in SQLite queries and understand how to fix them.**
+**QueryPatch is a Qwen3.5-2B LoRA adapter that repairs read-only SQLite 3 queries and explains the changes.**
 
-This product is being built using **[Adaption](https://adaptionlabs.ai/)** as part of the **Adaptive Intelligence Challenge hosted on [HackCulture](https://hackculture.io/)**. Adaption is used for generating and processing training data, and AutoScientist model training.
+[Download on Hugging Face](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite) · [Download on Kaggle](https://www.kaggle.com/models/antojerrin/querypatch) · [Model card](docs/MODEL_CARD.md)
 
-## The problem
+Built with Adaption AutoScientist for the [HackCulture Adaptive Intelligence Challenge](https://hackculture.io/hackathons/adaptive-intelligence-challenge). Both hosts publish the adapter and configuration under Apache 2.0. The adapter runs alongside the public Qwen3.5-2B base with Transformers and PEFT.
 
-A SQL query can run without an error and still return the wrong answer. Common causes include missing values, incorrect joins, duplicate rows, and mistakes in counting or grouping.
+## Benchmark
 
-QueryPatch aims to make these problems easier to spot and explain.
+| Five held-out SQLite cases | Public Qwen base | QueryPatch adapter |
+| --- | ---: | ---: |
+| Correct SQL result and valid response | 1/5 | 2/5 |
+| Valid four-field JSON response | 3/5 | 5/5 |
 
-## How it works
+Both models preserved duplicates in the set-operation case. QueryPatch also repaired Boolean precedence. It missed window partitioning and NULL-safe join semantics, and its recursive query exceeded the SQLite evaluator's instruction budget. These results describe five cases under matched decoding settings. [Base report](reports/base_heldout_score.json) · [Adapter report](reports/tuned_heldout_score.json)
 
-You provide:
+## Example repair
 
-1. Your table structure.
-2. A short description of the result you want.
-3. The SQL query you want to check.
-4. An error message, if you have one.
+Give QueryPatch a SQLite schema, the intended result, a candidate query, and any error message. It returns a JSON object with a status, suggested SQL, explanation, and error type.
 
-QueryPatch suggests a corrected read-only query and explains the change. If the request is unclear, it asks a specific question instead of guessing.
-
-For example:
+The held-out Boolean-precedence example asks for reviewed, high-priority dispatches in either the east or west region. The candidate query mistakenly accepted every east-region dispatch. QueryPatch returned this repair, formatted for readability.
 
 ```sql
--- A comparison with NULL does not find missing scores:
-SELECT name FROM people WHERE score = NULL;
-
--- Use IS NULL:
-SELECT name FROM people WHERE score IS NULL;
+SELECT id FROM dispatches
+WHERE region = 'east' AND priority = 'high' AND reviewed = 1
+UNION ALL
+SELECT id FROM dispatches
+WHERE region = 'west' AND priority = 'high' AND reviewed = 1
+ORDER BY id;
 ```
 
-Suggested queries need review before use. The current workbench does not execute them against a user's database.
+The scorer uses fictional SQLite databases. Review generated SQL before using it with a live database. [Recorded model output](reports/tuned_heldout_predictions.jsonl)
 
-## Progress so far
+## Reproduce the comparison
 
-As of **1 December 2026**:
-
-- Built a baseline query-repair workbench in Adaption.
-- Audited 6,000 generated examples and identified data-quality issues.
-- Created a separate controlled dataset with **1,440 training pairs** and **288 development pairs** across 12 repair patterns.
-- Checked reference queries in **4,752 database-fixture executions**, comparing SQL results with independently calculated Python results.
-- Uploaded the training data and completed its Adaptive Data processing job in Adaption.
-
-**The first custom-model training run completed successfully in Adaption:** Qwen3.5 2B with LoRA, three epochs, and the original 1,440 verified completions. Extra augmentation is disabled. The active AutoScientist voucher quoted 0 credits; the balance after launch is 625 credits. The dashboard reports a 79.8% gain; this platform metric has not been independently verified on our development suite. No custom checkpoint has been exported or released yet. The fixture checks validate reference examples, not model accuracy.
-
-The controlled dataset shares its table structure and repair patterns across training and development. Broader testing is still needed.
-
-## What comes next
-
-- Inspect the completed run and record the exact output checkpoint.
-- Collect predictions from the named base model and the trained model with matching settings.
-- Compare both using the held-out development fixtures.
-- Export and revalidate rewritten data before considering it for later training.
-- Prepare reproducible results and model-release documentation.
-
-## Built with
-
-- **Adaption:** dataset generation, Adaptive Data processing, and the baseline interface.
-- **HackCulture:** the platform hosting the Adaptive Intelligence Challenge.
-- **Python and SQLite:** local data checks and executable query tests.
-- **AI-assisted development:** implementation and documentation support.
-
-## Run the project checks
-
-Use Python 3.10 or newer with SQLite support. All scripts use the Python standard library; no API keys or extra packages are needed for the offline checks. Run these commands from the repository root:
+Replay the stored outputs with Python 3.10 or newer and SQLite support. Run the commands from the repository root.
 
 ```sh
-python querypatch.py self-check
-python audit_dataset.py
-python verify_raw_findings.py
-python build_grounded_data.py
-python score_grounded.py self-check
-python score_grounded.py export
+python score_heldout.py self-check
+python score_heldout.py score reports/base_heldout_predictions.jsonl --model public-qwen --output reports/replay_base.json
+python score_heldout.py score reports/tuned_heldout_predictions.jsonl --model querypatch --output reports/replay_tuned.json
 ```
 
-The generator recreates the controlled training data and checks its reference answers. The scorer's self-check uses reference answers and deliberately broken queries; it does not evaluate a trained model.
-
-To evaluate actual saved model responses, use one JSON object per line:
-
-```json
-{"id":"an-id-from-dev_prompts.jsonl","output":{"status":"fixed","corrected_sql":"SELECT ...;","explanation":"...","error_type":"..."}}
-```
+To generate fresh outputs, install the inference dependencies and download the adapter. The recorded run used Python 3.12, PyTorch 2.15.0+cpu, Transformers 5.25.0, and PEFT 0.22.0.
 
 ```sh
-python score_grounded.py score predictions.jsonl --model "exact-model-and-revision" --output reports/base_score.json
+python -m pip install torch transformers peft huggingface_hub
+hf download jerru2007/QueryPatch-Qwen3.5-2B-SQLite adapter_config.json adapter_model.safetensors --local-dir adapter
+python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_base.jsonl
+python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_tuned.jsonl --adapter adapter
 ```
 
-Missing predictions count as failures. Unknown or duplicate IDs are rejected. The current scorer checks output format and query results on fictional fixtures; it does not grade explanation quality.
+The runner uses the same pinned public Qwen revision and greedy decoding for both variants. To use files from Kaggle, download the Transformers variation and pass the directory containing its `adapter_config.json` and `adapter_model.safetensors` to `--adapter`. [Model card and checkpoint provenance](docs/MODEL_CARD.md)
 
-## Repository contents
+## Training and data
 
-| Location | Contents |
+- Adaption AutoScientist trained the LoRA adapter on **1,440** controlled examples across 12 SQLite repair patterns with no augmentation.
+- The controlled dataset includes **288** development pairs that share structure and templates with training. Reference queries passed **4,752** SQLite fixture checks against expected results produced by Python.
+- The original **6,000** generated examples were audited and preserved for review. The controlled dataset supplied the training examples.
+- AutoScientist reported a 79.8% platform gain. The five-case benchmark above reports executed SQL results and JSON format compliance.
+
+## Project files
+
+| Path | Contents |
 | --- | --- |
-| `querypatch.py` | Original eight-case SQLite smoke evaluator |
-| `build_grounded_data.py` | Reproducible controlled dataset generator and fixture checks |
-| `score_grounded.py` | Development-prompt export and saved-prediction scoring |
-| `audit_dataset.py` | Structural and SQL compilation audit of raw exports |
-| `verify_raw_findings.py` | Two executable checks of reviewed raw-data errors |
-| `data/raw/` | Original generated exports; review required before training |
-| `data/grounded/` | Training/development pairs, fixtures, prompts, and manifest |
-| `reports/` | Audit findings and the recorded platform checkpoint |
-| `screenshots/` | Screenshots of the dataset work in Adaption |
-| [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md) | Current progress and limitations |
+| [run_querypatch.py](run_querypatch.py) | Inference with and without the adapter |
+| [score_heldout.py](score_heldout.py) | Five held-out cases, fixture checks, and scoring |
+| [score_grounded.py](score_grounded.py) | Template-based development suite |
+| [data/grounded/](data/grounded/) | Controlled training data and development cases |
+| [data/raw/](data/raw/) | Generated examples preserved for audit |
+| [reports/](reports/) | Prompts, raw outputs, scores, and platform checkpoint |
+| [docs/BUILD_STATUS.md](docs/BUILD_STATUS.md) | Build history and evaluation limits |
 
-The Adaption-hosted workbench is separate from these offline tools. This repository does not yet contain a standalone web-app implementation, a trained checkpoint, or model-accuracy results.
-
-QueryPatch is a work in progress. Trained weights and model-release documentation will be added after training and evaluation.
-
-## Latest build evidence
-
-![Adaption dashboard showing QueryPatch training success](screenshots/training_success_2026-12-01.png)
-
-The screenshot records the platform status and its reported gain. It does not establish independent test accuracy. A copy of the saved LinkedIn post text and its publication status is in [docs/LinkedIn_Draft_2026-12-01.md](docs/LinkedIn_Draft_2026-12-01.md).
+`python querypatch.py self-check` runs the original smoke suite. `python verify_raw_findings.py` replays two reviewed dataset issues. The model and its surrounding tools were developed with AI assistance.

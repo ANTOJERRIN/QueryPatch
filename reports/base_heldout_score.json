@@ -1,0 +1,47 @@
+{
+  "suite": "heldout_sqlite_repairs",
+  "model": "Qwen/Qwen3.5-2B@15852e8c16360a2fea060d615a32b45270f8a8fc",
+  "total": 5,
+  "missing": 0,
+  "correct": 1,
+  "json_valid": 3,
+  "results": [
+    {
+      "id": "window_partition",
+      "template": "window_partition",
+      "json_valid": false,
+      "correct": false,
+      "executes": false,
+      "error": "Expected exactly the four output fields"
+    },
+    {
+      "id": "set_multiplicity",
+      "template": "set_multiplicity",
+      "json_valid": true,
+      "correct": true,
+      "executes": true
+    },
+    {
+      "id": "recursive_termination",
+      "template": "recursive_termination",
+      "json_valid": false,
+      "correct": false,
+      "executes": false,
+      "error": "Expected exactly the four output fields"
+    },
+    {
+      "id": "null_safe_join",
+      "template": "null_safe_join",
+      "json_valid": true,
+      "correct": false,
+      "executes": true
+    },
+    {
+      "id": "boolean_precedence",
+      "template": "boolean_precedence",
+      "json_valid": true,
+      "correct": false,
+      "executes": false
+    }
+  ]
+}

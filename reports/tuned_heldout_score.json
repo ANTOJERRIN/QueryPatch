@@ -1,0 +1,46 @@
+{
+  "suite": "heldout_sqlite_repairs",
+  "model": "adaption_qwen3_5_2b_querypatch_sqlite_repair_596065ae",
+  "total": 5,
+  "missing": 0,
+  "correct": 2,
+  "json_valid": 5,
+  "results": [
+    {
+      "id": "window_partition",
+      "template": "window_partition",
+      "json_valid": true,
+      "correct": false,
+      "executes": true
+    },
+    {
+      "id": "set_multiplicity",
+      "template": "set_multiplicity",
+      "json_valid": true,
+      "correct": true,
+      "executes": true
+    },
+    {
+      "id": "recursive_termination",
+      "template": "recursive_termination",
+      "json_valid": true,
+      "correct": false,
+      "executes": false,
+      "error": "interrupted"
+    },
+    {
+      "id": "null_safe_join",
+      "template": "null_safe_join",
+      "json_valid": true,
+      "correct": false,
+      "executes": true
+    },
+    {
+      "id": "boolean_precedence",
+      "template": "boolean_precedence",
+      "json_valid": true,
+      "correct": true,
+      "executes": true
+    }
+  ]
+}
