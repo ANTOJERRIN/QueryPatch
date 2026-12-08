@@ -1,0 +1,60 @@
+{
+  "smoke_self_check": "PASS: 8 reference cases, 6 broken-query controls, 6 prohibited/unbounded-query controls, and 2 output-format controls. No model evaluated.",
+  "grounded_self_check": "PASS: 288 reference outputs; 240 faulty candidate controls; missing-output and malformed/write/multi-statement controls. No model evaluated.",
+  "heldout_self_check": "5 references passed and 5 faulty candidates rejected across 10 fixtures",
+  "regeneration_byte_matches": {
+    "data/grounded/train.jsonl": true,
+    "data/grounded/dev.jsonl": true,
+    "data/grounded/fixtures.jsonl": true,
+    "data/grounded/manifest.json": true,
+    "reports/raw_audit.json": true,
+    "reports/raw_flagged.jsonl": true,
+    "reports/reproduced_findings.json": true
+  },
+  "manifest_hashes_match": {
+    "train.jsonl": true,
+    "dev.jsonl": true,
+    "fixtures.jsonl": true
+  },
+  "saved_prediction_replays": {
+    "base": {
+      "correct": 1,
+      "total": 5,
+      "json_valid": 3,
+      "exact_report_match": true
+    },
+    "tuned": {
+      "correct": 2,
+      "total": 5,
+      "json_valid": 5,
+      "exact_report_match": true
+    }
+  },
+  "jsonl_row_counts": {
+    "data/grounded/dev.jsonl": 288,
+    "data/grounded/dev_prompts.jsonl": 288,
+    "data/grounded/fixtures.jsonl": 1728,
+    "data/grounded/train.jsonl": 1440,
+    "data/raw/querypatch_sqlite_edge_cases.jsonl": 5000,
+    "data/raw/sqlite_query_repair.jsonl": 1000
+  },
+  "python": "3.15.2",
+  "sqlite": "3.53.4",
+  "source_commit": "620b15c5246d2a3bb6f27e68d2cb226697e2274b",
+  "scope": "Offline source and stored-artifact validation only; no model inference, remote training, or release verification",
+  "prompt_exports_match_current_cases": {
+    "heldout": true,
+    "development": true
+  },
+  "malformed_status_type_error_reproduced": true,
+  "python_source_sha256": {
+    "audit_dataset.py": "5cd3dc76a3e92e98eb54514f0bd9c40fc9ec992a51bb0925c82ae9fb969b6508",
+    "build_grounded_data.py": "fb220fa3c3eb7afda2f5105e177a2d4200bf9ec5c4bdfb53a1d3608f0634fd67",
+    "querypatch.py": "1fde45b90cffa703ba2b9e0fc81db108394c394f0a73ae0cf58b8869c49cf7ff",
+    "run_querypatch.py": "b7b60ebfea4a778464f10cec59045d1879ee2f429a49beebd1772619b40c3a0a",
+    "score_grounded.py": "7a2d2f3237a2d1e9c7a1b5f45bad6fb8da4869bafaf05964b18230f83a6ce75a",
+    "score_heldout.py": "dac8d15c4f4261c315146a25c7019360e224a3709b61876b7f7c22a59d01c3b9",
+    "verify_raw_findings.py": "00a357a1c22be30957bc44a3375330a8eda6f100074cea027dabc67ff712ee60"
+  },
+  "report_date": "2026-12-08"
+}
