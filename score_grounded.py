@@ -22,12 +22,17 @@ def dev_cases():
 
 def load_predictions(path, cases):
     known = {c['id'] for c in cases}; predictions = {}
-    for line in Path(path).read_text(encoding='utf-8-sig').splitlines():
-        if not line.strip(): continue
-        row = json.loads(line); key = row['id']
-        if key not in known: raise ValueError('Unknown prediction id: '+str(key))
-        if key in predictions: raise ValueError('Duplicate prediction id: '+str(key))
-        predictions[key] = row['output']
+    with Path(path).open(encoding='utf-8-sig') as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            key = row['id']
+            if key not in known:
+                raise ValueError('Unknown prediction id: '+str(key))
+            if key in predictions:
+                raise ValueError('Duplicate prediction id: '+str(key))
+            predictions[key] = row['output']
     return predictions
 
 
