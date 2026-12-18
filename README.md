@@ -13,7 +13,7 @@ Built with Adaption AutoScientist for the [HackCulture Adaptive Intelligence Cha
 | Correct SQL result and valid response | 1/5 | 2/5 |
 | Valid four-field JSON response | 3/5 | 5/5 |
 
-Both models preserved duplicates in the set-operation case. QueryPatch also repaired Boolean precedence. It missed window partitioning and NULL-safe join semantics, and its recursive query exceeded the SQLite evaluator's instruction budget. These results describe five cases under matched decoding settings. [Base report](reports/base_heldout_score.json) · [Adapter report](reports/tuned_heldout_score.json)
+The QueryPatch column uses the [December 2 adapter](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/c38d24802480f0291e6f70cbcd106d4f767ed22d). Both models preserved duplicates in the set-operation case. QueryPatch also repaired Boolean precedence. It missed window partitioning and NULL-safe join semantics, and its recursive query exceeded the SQLite evaluator's instruction budget. These results describe five cases under matched decoding settings. [Base report](reports/base_heldout_score.json) · [Adapter report](reports/tuned_heldout_score.json)
 
 ## Example repair
 
@@ -32,6 +32,27 @@ ORDER BY id;
 
 The scorer uses fictional SQLite databases. Review generated SQL before using it with a live database. [Recorded model output](reports/tuned_heldout_predictions.jsonl)
 
+## Repair a local SQLite query
+
+Use the inference dependencies and an Adaption-trained adapter directory from the reproduction instructions below. Run against a local SQLite file you can read.
+
+```sh
+python repair_sqlite.py app.db --adapter adapter \
+  --intent 'Return the names of active customers' \
+  --sql 'SELECT full_name FROM customers WHERE active = 1' \
+  --error 'no such column: full_name'
+```
+
+QueryPatch sends the schema and your inputs to local inference. It does not send table rows or the optional `--bindings` values to the model. The database is opened read-only. The command returns the adapter's four response fields plus `validation`:
+
+| Status | Meaning |
+| --- | --- |
+| `compiled_readonly` | SQLite compiled one read-only query against the current schema. Query execution and result correctness require separate verification. |
+| `rejected` | SQLite or the read-only policy rejected the proposal. The command reports the reason and exits with status 1. |
+| `not_applicable` | The model asked for clarification and supplied no SQL. |
+
+Use `--bindings '[1]'` for positional parameters or `--bindings '{"active": 1}'` for named parameters. The same command works with a local Adaption export. Hugging Face also hosts the [December 5 export](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/9e574e4922a500b7e2a8a36e33ae883cc8eecb0d). The recorded benchmark above used the December 2 adapter.
+
 ## Reproduce the comparison
 
 Replay the stored outputs with Python 3.10 or newer and SQLite support. Run the commands from the repository root.
@@ -48,12 +69,27 @@ To generate fresh outputs, install the inference dependencies and download the a
 
 ```sh
 python -m pip install torch transformers peft huggingface_hub
-hf download jerru2007/QueryPatch-Qwen3.5-2B-SQLite adapter_config.json adapter_model.safetensors --local-dir adapter
+hf download jerru2007/QueryPatch-Qwen3.5-2B-SQLite --revision c38d24802480f0291e6f70cbcd106d4f767ed22d adapter_config.json adapter_model.safetensors --local-dir adapter
 python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_base.jsonl
 python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_tuned.jsonl --adapter adapter
 ```
 
 The runner uses the same pinned public Qwen revision and greedy decoding for both variants. To use files from Kaggle, download the Transformers variation and pass the directory containing its `adapter_config.json` and `adapter_model.safetensors` to `--adapter`. [Model card and checkpoint provenance](docs/MODEL_CARD.md)
+
+## Check an application’s SQLite connection
+
+Run this after your backend initializes its real SQLite connection. Use `expect_readonly=True` for a connection intended only for reads and `False` for a writer.
+
+```python
+from audit_connection import audit_connection
+
+report = audit_connection(connection, expect_readonly=True)
+for check in report["checks"]:
+    if check["status"] != "pass":
+        print(check["check"], check["remediation"])
+```
+
+The report checks foreign key enforcement, trusted-schema configuration, and query-only mode for connections intended for reads. It shows the observed and expected setting for each check. It runs locally without model inference, reading application rows, or changing settings. The findings cover this connection at the time of the check. Application authorization, filesystem access, and SQL construction need their own review.
 
 ## Training and data
 

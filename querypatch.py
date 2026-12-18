@@ -70,8 +70,21 @@ CASES = [
 
 
 def prompt(case):
-    return (f'Dialect: SQLite 3\nSchema: {case["schema"]}\n'
-            f'Task: {case["intent"]}\nCandidate SQL: {case["broken"]}')
+    message = (f'Dialect: SQLite 3\nSchema: {case["schema"]}\n'
+               f'Task: {case["intent"]}\nCandidate SQL: {case["broken"]}')
+    if case.get('error'):
+        message += f'\nSQLite error: {case["error"]}'
+    return message
+
+
+def authorize_readonly(action, arg1, arg2, database, trigger):
+    allowed = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ,
+               sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
+    if action == sqlite3.SQLITE_FUNCTION and str(arg2).lower() in {
+        'load_extension', 'readfile', 'writefile',
+    }:
+        return sqlite3.SQLITE_DENY
+    return sqlite3.SQLITE_OK if action in allowed else sqlite3.SQLITE_DENY
 
 
 def execute_readonly(schema, fixture, sql):
@@ -81,16 +94,7 @@ def execute_readonly(schema, fixture, sql):
         # Schema and fixtures are authored constants in this file, not model outputs.
         db.executescript(schema + fixture)
         db.execute('PRAGMA query_only=ON')
-        allowed = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ,
-                   sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
-
-        def authorize(action, arg1, arg2, database, trigger):
-            if action == sqlite3.SQLITE_FUNCTION and str(arg2).lower() in {
-                'load_extension', 'readfile', 'writefile'}:
-                return sqlite3.SQLITE_DENY
-            return sqlite3.SQLITE_OK if action in allowed else sqlite3.SQLITE_DENY
-
-        db.set_authorizer(authorize)
+        db.set_authorizer(authorize_readonly)
         budget = [0]
 
         def progress():

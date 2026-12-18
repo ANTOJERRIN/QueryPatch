@@ -9,6 +9,44 @@ BASE_MODEL = 'Qwen/Qwen3.5-2B'
 BASE_REVISION = '15852e8c16360a2fea060d615a32b45270f8a8fc'
 
 
+def validate_adapter(adapter):
+    if not all(
+        (adapter / name).is_file()
+        for name in ('adapter_config.json', 'adapter_model.safetensors')
+    ):
+        raise ValueError('The adapter directory needs adapter_config.json and adapter_model.safetensors.')
+
+
+def load_completion(adapter=None, device='cpu', base_revision=BASE_REVISION):
+    import torch
+    from transformers import AutoModelForImageTextToText, AutoTokenizer, GenerationConfig
+
+    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, revision=base_revision)
+    model = AutoModelForImageTextToText.from_pretrained(
+        BASE_MODEL, revision=base_revision, dtype=torch.bfloat16,
+    ).to(device)
+    if adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, str(adapter))
+    model.eval()
+    generation = GenerationConfig(
+        do_sample=False, max_new_tokens=512, eos_token_id=tokenizer.eos_token_id,
+        pad_token_id=tokenizer.pad_token_id,
+    )
+
+    def complete(messages):
+        inputs = tokenizer.apply_chat_template(
+            messages, tokenize=True, add_generation_prompt=True,
+            enable_thinking=False, return_dict=True, return_tensors='pt',
+        ).to(device)
+        with torch.inference_mode():
+            tokens = model.generate(**inputs, generation_config=generation)
+        return tokenizer.decode(tokens[0, inputs['input_ids'].shape[-1]:], skip_special_tokens=True)
+
+    return complete
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('prompts', type=Path)
@@ -20,11 +58,11 @@ def main():
 
     if args.output.exists():
         parser.error(f'Output already exists: {args.output}')
-    if args.adapter and not all(
-        (args.adapter / name).is_file()
-        for name in ('adapter_config.json', 'adapter_model.safetensors')
-    ):
-        parser.error('The adapter directory needs adapter_config.json and adapter_model.safetensors.')
+    if args.adapter:
+        try:
+            validate_adapter(args.adapter)
+        except ValueError as error:
+            parser.error(str(error))
     prompts = [
         json.loads(line) for line in args.prompts.read_text(encoding='utf-8-sig').splitlines()
         if line.strip()
@@ -32,31 +70,10 @@ def main():
     if not prompts:
         parser.error('The prompt file is empty.')
 
-    import torch
-    from transformers import AutoModelForImageTextToText, AutoTokenizer, GenerationConfig
-
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL, revision=args.base_revision)
-    model = AutoModelForImageTextToText.from_pretrained(
-        BASE_MODEL, revision=args.base_revision, dtype=torch.bfloat16,
-    ).to(args.device)
-    if args.adapter:
-        from peft import PeftModel
-
-        model = PeftModel.from_pretrained(model, str(args.adapter))
-    model.eval()
-    generation = GenerationConfig(
-        do_sample=False, max_new_tokens=512, eos_token_id=tokenizer.eos_token_id,
-        pad_token_id=tokenizer.pad_token_id,
-    )
-
-    with torch.inference_mode(), args.output.open('x', encoding='utf-8') as output:
+    complete = load_completion(args.adapter, args.device, args.base_revision)
+    with args.output.open('x', encoding='utf-8') as output:
         for row in prompts:
-            inputs = tokenizer.apply_chat_template(
-                row['messages'], tokenize=True, add_generation_prompt=True,
-                enable_thinking=False, return_dict=True, return_tensors='pt',
-            ).to(args.device)
-            tokens = model.generate(**inputs, generation_config=generation)
-            completion = tokenizer.decode(tokens[0, inputs['input_ids'].shape[-1]:], skip_special_tokens=True)
+            completion = complete(row['messages'])
             output.write(json.dumps({'id': row['id'], 'output': completion}) + '\n')
             output.flush()
             print(f"Generated {row['id']}", flush=True)

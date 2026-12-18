@@ -8,6 +8,6 @@ The export identifies `togethercomputer/Qwen3.5-2B` as its base with no revision
 
 ## Evaluation and release status
 
-This checkpoint has not been independently benchmarked. The README's 2/5 held-out score and the earlier platform gain belong to the previous checkpoint and must not be attributed to this export. Existing Hugging Face and Kaggle versions remain the earlier weights until a successful version upload is verified. Recent data augmentation and advanced dataset generation do not themselves change model weights.
+This checkpoint has not been independently benchmarked. The README's 2/5 held-out score and the earlier platform gain belong to the previous checkpoint and must not be attributed to this export. The [December 5 Hugging Face revision](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/9e574e4922a500b7e2a8a36e33ae883cc8eecb0d) serves weights with the SHA-256 above. The current Kaggle checkpoint has not been reverified. Recent data augmentation and advanced dataset generation do not themselves change model weights.
 
 To test this export, use the existing inference runner with `--adapter` pointing at its directory, then score fresh predictions with `score_heldout.py`. Publishing weights does not create a hosted inference endpoint.
