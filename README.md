@@ -127,3 +127,7 @@ The report checks foreign key enforcement, trusted-schema configuration, and que
 | [docs/BUILD_STATUS.md](docs/BUILD_STATUS.md) | Build history and evaluation limits |
 
 `python querypatch.py self-check` runs the original smoke suite. `python verify_raw_findings.py` replays two reviewed dataset issues. The model and its surrounding tools were developed with AI assistance.
+
+## Contributors
+
+- OpenAI Codex — contributed to the code in collaboration with the project owner.
