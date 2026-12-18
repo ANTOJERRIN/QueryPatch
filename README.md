@@ -74,6 +74,21 @@ python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_tuned.jsonl
 
 The runner uses the same pinned public Qwen revision and greedy decoding for both variants. To use files from Kaggle, download the Transformers variation and pass the directory containing its `adapter_config.json` and `adapter_model.safetensors` to `--adapter`. [Model card and checkpoint provenance](docs/MODEL_CARD.md)
 
+## Check an application’s SQLite connection
+
+Run this after your backend initializes its real SQLite connection. Use `expect_readonly=True` for a connection intended only for reads and `False` for a writer.
+
+```python
+from audit_connection import audit_connection
+
+report = audit_connection(connection, expect_readonly=True)
+for check in report["checks"]:
+    if check["status"] != "pass":
+        print(check["check"], check["remediation"])
+```
+
+The report checks foreign key enforcement, trusted-schema configuration, and query-only mode for connections intended for reads. It shows the observed and expected setting for each check. It runs locally without model inference, reading application rows, or changing settings. The findings cover this connection at the time of the check. Application authorization, filesystem access, and SQL construction need their own review.
+
 ## Training and data
 
 - Adaption AutoScientist trained the LoRA adapter on **1,440** controlled examples across 12 SQLite repair patterns with no augmentation.
