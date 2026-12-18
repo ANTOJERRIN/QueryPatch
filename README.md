@@ -32,6 +32,27 @@ ORDER BY id;
 
 The scorer uses fictional SQLite databases. Review generated SQL before using it with a live database. [Recorded model output](reports/tuned_heldout_predictions.jsonl)
 
+## Repair a local SQLite query
+
+Use the inference dependencies and an Adaption-trained adapter directory from the reproduction instructions below. Run against a local SQLite file you can read.
+
+```sh
+python repair_sqlite.py app.db --adapter adapter \
+  --intent 'Return the names of active customers' \
+  --sql 'SELECT full_name FROM customers WHERE active = 1' \
+  --error 'no such column: full_name'
+```
+
+QueryPatch sends the schema and your inputs to local inference. It does not send table rows or the optional `--bindings` values to the model. The database is opened read-only. The command returns the adapter's four response fields plus `validation`:
+
+| Status | Meaning |
+| --- | --- |
+| `compiled_readonly` | SQLite compiled one read-only query against the current schema. Query execution and result correctness require separate verification. |
+| `rejected` | SQLite or the read-only policy rejected the proposal. The command reports the reason and exits with status 1. |
+| `not_applicable` | The model asked for clarification and supplied no SQL. |
+
+Use `--bindings '[1]'` for positional parameters or `--bindings '{"active": 1}'` for named parameters. The same command works with a local Adaption export. Benchmark results apply to the [published adapter version](docs/MODEL_CARD.md).
+
 ## Reproduce the comparison
 
 Replay the stored outputs with Python 3.10 or newer and SQLite support. Run the commands from the repository root.
