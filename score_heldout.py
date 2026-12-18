@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from querypatch import SYSTEM, prompt
-from score_grounded import judge, load_predictions
+from score_grounded import evaluate, judge, load_predictions, rubric_summary
 
 
 def sql_case(name, schema, intent, candidate, reference, fixtures, columns):
@@ -114,6 +114,7 @@ def main():
     score = commands.add_parser('score')
     score.add_argument('predictions', type=Path)
     score.add_argument('--model', required=True)
+    score.add_argument('--rubric', action='store_true', help='Include versioned evaluation details')
     score.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
 
@@ -139,12 +140,10 @@ def main():
         return
 
     predictions = load_predictions(args.predictions, CASES)
-    results = []
-    for case in CASES:
-        result = judge(case, predictions.get(case['id']))
+    results = evaluate(CASES, predictions, rubric=args.rubric)
+    for result in results:
         # This suite scores SQL behavior and the output contract, not category naming.
         result.pop('error_type_matches')
-        results.append(result)
     report = {
         'suite': 'heldout_sqlite_repairs',
         'model': args.model,
@@ -154,6 +153,8 @@ def main():
         'json_valid': sum(result['json_valid'] for result in results),
         'results': results,
     }
+    if args.rubric:
+        report['rubric'] = rubric_summary(results)
     args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(f"{args.model}: {report['correct']}/{report['total']} correct ({report['missing']} missing)")
 
