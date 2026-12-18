@@ -13,7 +13,7 @@ Built with Adaption AutoScientist for the [HackCulture Adaptive Intelligence Cha
 | Correct SQL result and valid response | 1/5 | 2/5 |
 | Valid four-field JSON response | 3/5 | 5/5 |
 
-Both models preserved duplicates in the set-operation case. QueryPatch also repaired Boolean precedence. It missed window partitioning and NULL-safe join semantics, and its recursive query exceeded the SQLite evaluator's instruction budget. These results describe five cases under matched decoding settings. [Base report](reports/base_heldout_score.json) · [Adapter report](reports/tuned_heldout_score.json)
+The QueryPatch column uses the [December 2 adapter](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/c38d24802480f0291e6f70cbcd106d4f767ed22d). Both models preserved duplicates in the set-operation case. QueryPatch also repaired Boolean precedence. It missed window partitioning and NULL-safe join semantics, and its recursive query exceeded the SQLite evaluator's instruction budget. These results describe five cases under matched decoding settings. [Base report](reports/base_heldout_score.json) · [Adapter report](reports/tuned_heldout_score.json)
 
 ## Example repair
 
@@ -51,7 +51,7 @@ QueryPatch sends the schema and your inputs to local inference. It does not send
 | `rejected` | SQLite or the read-only policy rejected the proposal. The command reports the reason and exits with status 1. |
 | `not_applicable` | The model asked for clarification and supplied no SQL. |
 
-Use `--bindings '[1]'` for positional parameters or `--bindings '{"active": 1}'` for named parameters. The same command works with a local Adaption export. Benchmark results apply to the [published adapter version](docs/MODEL_CARD.md).
+Use `--bindings '[1]'` for positional parameters or `--bindings '{"active": 1}'` for named parameters. The same command works with a local Adaption export. Hugging Face also hosts the [December 5 export](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/9e574e4922a500b7e2a8a36e33ae883cc8eecb0d). The recorded benchmark above used the December 2 adapter.
 
 ## Reproduce the comparison
 
@@ -63,11 +63,11 @@ python score_heldout.py score reports/base_heldout_predictions.jsonl --model pub
 python score_heldout.py score reports/tuned_heldout_predictions.jsonl --model querypatch --output reports/replay_tuned.json
 ```
 
-To generate fresh outputs, install the inference dependencies and download the adapter. The recorded run used Python 3.12, PyTorch 2.15.0+cpu, Transformers 5.25.0, and PEFT 0.22.0.
+To generate fresh outputs for the same checkpoint, install the inference dependencies and download the pinned December 2 adapter. The recorded run used Python 3.12, PyTorch 2.15.0+cpu, Transformers 5.25.0, and PEFT 0.22.0.
 
 ```sh
 python -m pip install torch transformers peft huggingface_hub
-hf download jerru2007/QueryPatch-Qwen3.5-2B-SQLite adapter_config.json adapter_model.safetensors --local-dir adapter
+hf download jerru2007/QueryPatch-Qwen3.5-2B-SQLite --revision c38d24802480f0291e6f70cbcd106d4f767ed22d adapter_config.json adapter_model.safetensors --local-dir adapter
 python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_base.jsonl
 python run_querypatch.py reports/heldout_prompts.jsonl reports/fresh_tuned.jsonl --adapter adapter
 ```

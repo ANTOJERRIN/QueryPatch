@@ -20,7 +20,7 @@ QueryPatch is a LoRA adapter trained to repair read-only SQLite 3 queries. Give 
 
 The adapter was trained through Adaption AutoScientist for the HackCulture Adaptive Intelligence Challenge. The supervised training set contains 1,440 English instruction examples generated from 12 hand-authored SQLite repair templates. Training used the original controlled completions, with zero domain or diversity augmentation. LoRA rank was 16, alpha was 32, and training ran for three epochs at a learning rate of 0.00005.
 
-The export recorded the training provider's base identifier as `togethercomputer/Qwen3.5-2B` without a revision. The release configuration points to the public Qwen checkpoint used for local inference. The released adapter weights match the Adaption export byte for byte (SHA-256 `7c87f88fe292408faac1bbd08b9b0a6af729ee568ba797a896dad4799eb34549`).
+The export recorded the training provider's base identifier as `togethercomputer/Qwen3.5-2B` without a revision. The release configuration points to the public Qwen checkpoint used for local inference. The [December 2 adapter weights](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/c38d24802480f0291e6f70cbcd106d4f767ed22d) match the Adaption export byte for byte (SHA-256 `7c87f88fe292408faac1bbd08b9b0a6af729ee568ba797a896dad4799eb34549`).
 
 ## Evaluation
 
@@ -55,4 +55,4 @@ model = PeftModel.from_pretrained(
 
 The adapter is intended for English instructions and SQLite 3. Review suggested SQL before using it with a live database. Training coverage is narrow, and a query can agree with the test fixtures while still failing on other data.
 
-[Hugging Face release](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite) · [Kaggle release](https://www.kaggle.com/models/antojerrin/querypatch) · [Base model card and license](https://huggingface.co/Qwen/Qwen3.5-2B) · [HackCulture challenge](https://hackculture.io/hackathons/adaptive-intelligence-challenge)
+[Current Hugging Face release](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite) · [Kaggle release](https://www.kaggle.com/models/antojerrin/querypatch) · [Base model card and license](https://huggingface.co/Qwen/Qwen3.5-2B) · [HackCulture challenge](https://hackculture.io/hackathons/adaptive-intelligence-challenge)
