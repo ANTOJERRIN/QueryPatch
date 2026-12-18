@@ -13,6 +13,7 @@ def sql_case(name, schema, intent, candidate, reference, fixtures, columns):
         'id': name,
         'template': name,
         'schema': schema,
+        'intent': intent,
         'prompt': prompt({'schema': schema, 'intent': intent, 'broken': candidate}),
         'candidate_sql': candidate,
         'reference': {

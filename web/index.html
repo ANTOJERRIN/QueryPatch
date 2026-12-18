@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>QueryPatch · SQLite repair</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="page header-inner">
+      <a class="brand" href="/" aria-label="QueryPatch home">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        QueryPatch
+      </a>
+      <a class="text-link" href="https://github.com/ANTOJERRIN/QueryPatch">GitHub <span class="external-mark" aria-hidden="true"></span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">SQLite query repair<span>.</span></h1>
+        <p>Get a corrected query and see what changed.</p>
+      </div>
+      <button class="secondary-button" type="button" id="example" disabled>
+        <span class="example-mark" aria-hidden="true"></span> Load example
+      </button>
+    </section>
+
+    <section class="workbench" aria-label="Query repair workbench">
+      <form class="input-panel" id="repair-form">
+        <div class="panel-heading">
+          <h2>Query input</h2>
+          <button class="quiet-button" type="button" id="clear">Clear</button>
+        </div>
+
+        <div class="input-fields">
+          <div class="field">
+            <label for="schema">Database schema</label>
+            <textarea class="code-input" id="schema" name="schema" rows="4" maxlength="12000" required spellcheck="false" placeholder="CREATE TABLE …"></textarea>
+          </div>
+          <div class="field">
+            <label for="intent">Intended result</label>
+            <textarea id="intent" name="intent" rows="2" maxlength="2000" required placeholder="Describe the rows you want to return"></textarea>
+          </div>
+          <div class="field">
+            <label for="sql">Current query</label>
+            <textarea class="code-input" id="sql" name="sql" rows="4" maxlength="8000" required spellcheck="false" placeholder="SELECT …"></textarea>
+          </div>
+          <details id="error-details">
+            <summary>SQLite error <span>Optional</span></summary>
+            <label class="sr-only" for="error">SQLite error message</label>
+            <textarea id="error" name="error" rows="2" spellcheck="false" maxlength="2000" placeholder="Paste the error message"></textarea>
+          </details>
+        </div>
+
+        <div class="panel-action">
+          <button class="primary-button" type="submit" id="run" disabled>
+            <span id="run-label">Repair query</span><span aria-hidden="true">→</span>
+          </button>
+          <span class="shortcut" aria-hidden="true"><kbd id="modifier">Ctrl</kbd> <kbd>↵</kbd></span>
+        </div>
+      </form>
+
+      <section class="output-panel" aria-labelledby="result-title" id="results" aria-busy="false">
+        <div class="panel-heading">
+          <h2 id="result-title">Repair result</h2>
+          <span class="mode" id="mode">Connecting</span>
+        </div>
+
+        <div class="code-output" id="code-output">
+          <div class="code-heading">
+            <span>SQL</span>
+            <button class="copy-button" type="button" id="copy" hidden>Copy SQL</button>
+          </div>
+          <div class="empty-state" id="empty">
+            <div class="terminal-icon" aria-hidden="true"><span>›_</span></div>
+            <p id="empty-message">Your repaired query will appear here.</p>
+          </div>
+          <pre id="result-code" hidden><code id="sql-text"></code></pre>
+        </div>
+
+        <div class="feedback" id="feedback" role="status" aria-live="polite">
+          <h3 id="feedback-title">Explanation</h3>
+          <p id="feedback-text">See what changed and how the repair was verified.</p>
+          <p class="verification" id="verification" hidden></p>
+        </div>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <p>Read-only SQLite 3</p>
+      <p>Qwen3.5-2B fine-tuned with <a href="https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite">Adaption AutoScientist <span class="external-mark" aria-hidden="true"></span></a></p>
+    </footer>
+  </main>
+</body>
+</html>

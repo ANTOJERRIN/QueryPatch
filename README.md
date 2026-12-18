@@ -32,6 +32,22 @@ ORDER BY id;
 
 The scorer uses fictional SQLite databases. Review generated SQL before using it with a live database. [Recorded model output](reports/tuned_heldout_predictions.jsonl)
 
+## Open the web workbench
+
+Start the minimal SQLite repair frontend with Python 3.10 or newer.
+
+```sh
+python serve_querypatch.py
+```
+
+Open [localhost:3000](http://127.0.0.1:3000). Example mode replays the recorded Adaption response for the built-in dispatch query. For custom queries, install the inference dependencies and download an Adaption adapter as described below, then start the server with the adapter directory:
+
+```sh
+python serve_querypatch.py --adapter adapter
+```
+
+Enter the schema, intended result, current query, and optional SQLite error. The workbench displays suggested SQL or a clarification, with the explanation and verification status. Live requests send text to local inference. The workbench never runs submitted SQL or schema definitions.
+
 ## Repair a local SQLite query
 
 Use the inference dependencies and an Adaption-trained adapter directory from the reproduction instructions below. Run against a local SQLite file you can read.
