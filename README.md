@@ -42,6 +42,8 @@ python score_heldout.py score reports/base_heldout_predictions.jsonl --model pub
 python score_heldout.py score reports/tuned_heldout_predictions.jsonl --model querypatch --output reports/replay_tuned.json
 ```
 
+Add `--rubric` to either scoring command for a versioned breakdown of missing or invalid responses, incorrect repair or clarification decisions, and per-fixture execution or result failures. The benchmark counts remain the same. A SQL repair earns a pass only when the returned columns and row values match every fixture, including duplicate rows and order. Explanation quality requires manual review.
+
 To generate fresh outputs, install the inference dependencies and download the adapter. The recorded run used Python 3.12, PyTorch 2.15.0+cpu, Transformers 5.25.0, and PEFT 0.22.0.
 
 ```sh
