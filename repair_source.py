@@ -4,6 +4,7 @@ import argparse
 import ast
 import io
 import json
+import logging
 import os
 from pathlib import Path
 import sqlite3
@@ -23,12 +24,15 @@ def execute_with_capture(connection, sql, bindings=(), *, on_failure):
         return connection.execute(sql, bindings)
     except sqlite3.Error as error:
         caller = traceback.extract_stack(limit=2)[0]
-        on_failure({
-            'file': str(Path(caller.filename).resolve()),
-            'line': caller.lineno,
-            'sql': sql,
-            'error': str(error),
-        })
+        try:
+            on_failure({
+                'file': str(Path(caller.filename).resolve()),
+                'line': caller.lineno,
+                'sql': sql,
+                'error': str(error),
+            })
+        except Exception:
+            logging.getLogger(__name__).exception('Could not record the SQLite failure')
         raise
 
 
@@ -131,6 +135,8 @@ def main():
         return load_completion(args.adapter, args.device)(messages)
 
     failure = json.loads(args.failure.read_text(encoding='utf-8'))
+    if isinstance(failure, dict) and 'failure' in failure:
+        failure = failure['failure']
     result = repair_source(args.repo, failure, args.database, args.intent, complete,
                            args.test, bindings=args.bindings, apply=args.apply)
     print(json.dumps(result, indent=2))
