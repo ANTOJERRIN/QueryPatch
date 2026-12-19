@@ -69,6 +69,32 @@ QueryPatch sends the schema and your inputs to local inference. It does not send
 
 Use `--bindings '[1]'` for positional parameters or `--bindings '{"active": 1}'` for named parameters. The same command works with a local Adaption export. Hugging Face also hosts the [December 5 export](https://huggingface.co/jerru2007/QueryPatch-Qwen3.5-2B-SQLite/tree/9e574e4922a500b7e2a8a36e33ae883cc8eecb0d). The recorded benchmark above used the December 2 adapter.
 
+## Repair a query in Python source
+
+Use Python 3.12 or newer. At an application query site, use
+`execute_with_capture(connection, "SELECT full_name FROM customers", on_failure=save_failure)`
+from `repair_source` in place of `connection.execute`. The callback receives
+the file, line, SQL, and SQLite error. Save that object as a local JSON file.
+The original SQLite exception still reaches the application.
+
+```sh
+python repair_source.py failure.json --repo /path/to/app \
+  --database /path/to/test.db --intent 'List customer names' --adapter adapter \
+  --test python -m unittest discover
+```
+
+Use a test database with the app's schema. The command checks the proposed query
+with SQLite and runs your chosen test command in a temporary copy of the
+committed Git tree. Include a test that checks the affected query's results.
+Add `--apply` before `--test` to update the original source after checks pass.
+The JSON report contains the proposed repair, test result, and any unresolved
+reason. Deploy applied edits through your normal application workflow.
+
+The captured line must contain a unique matching Python string literal.
+Dynamically built SQL, writes, and failures without a captured query site
+require developer review. Tests must run from the committed tree with the app's
+test dependencies and use test data.
+
 ## Reproduce the comparison
 
 Replay the stored outputs with Python 3.10 or newer and SQLite support. Run the commands from the repository root.
