@@ -409,3 +409,27 @@ pre code { font: inherit; }
   .code-output { margin-inline: 15px; }
   .footer { align-items: flex-start; flex-direction: column; }
 }
+
+.source-report {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #d9ddd3;
+  border-radius: 0.75rem;
+}
+
+.source-report label,
+.source-report dt {
+  font-weight: 600;
+}
+
+.source-report input {
+  display: block;
+  max-width: 100%;
+  margin-top: 0.5rem;
+}
+
+.source-report dd {
+  margin: 0.25rem 0 0.75rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

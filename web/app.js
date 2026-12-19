@@ -177,3 +177,50 @@ async function initialize() {
 }
 
 initialize();
+
+const reportInput = document.querySelector('#report-file');
+const reportMessage = document.querySelector('#report-message');
+const reportSummary = document.querySelector('#report-summary');
+
+reportInput.addEventListener('change', async () => {
+  const file = reportInput.files[0];
+  reportSummary.hidden = true;
+  reportSummary.replaceChildren();
+  reportMessage.textContent = '';
+  if (!file) return;
+
+  try {
+    if (file.size > 256_000) throw new Error('The report exceeds 256 KB.');
+    const report = JSON.parse(await file.text());
+    if (reportInput.files[0] !== file) return;
+    const statuses = { open: 'Open', tested: 'Tested', applied: 'Applied' };
+    if (!Object.hasOwn(statuses, report?.status) || typeof report.changed !== 'boolean'
+        || !Array.isArray(report.remaining) || !report.checks) {
+      throw new Error('Choose a QueryPatch source repair report.');
+    }
+
+    const entries = [
+      ['Status', statuses[report.status]],
+      ['Source file', report.file ?? 'Unavailable'],
+      ['Source edited', report.changed ? 'Yes' : 'No'],
+      ['SQLite check', report.checks.sqlite ?? 'Not run'],
+      ['Project tests', report.checks.tests?.exit_code === 0
+        ? 'Passed' : report.checks.tests ? 'Failed' : 'Not run'],
+      ['Suggested SQL', report.repair?.corrected_sql],
+      ['Explanation', report.repair?.explanation],
+      ['Open issues', report.remaining.join('\n') || 'None reported'],
+    ];
+    for (const [label, value] of entries) {
+      if (value == null) continue;
+      const term = document.createElement('dt');
+      const description = document.createElement('dd');
+      term.textContent = label;
+      description.textContent = value;
+      reportSummary.append(term, description);
+    }
+    reportSummary.hidden = false;
+    reportMessage.textContent = 'Report loaded locally.';
+  } catch (error) {
+    if (reportInput.files[0] === file) reportMessage.textContent = error.message;
+  }
+});
