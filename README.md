@@ -95,6 +95,41 @@ Dynamically built SQL, writes, and failures without a captured query site
 require developer review. Tests must run from the committed tree with the app's
 test dependencies and use test data.
 
+## Queue repairs from a running Python app
+
+On Linux or macOS, give the app and the worker a shared private queue directory.
+Set up a callback for the intended result at each instrumented query site.
+
+```python
+from repair_source import execute_with_capture
+from repair_worker import failure_sink
+
+record_failure = failure_sink("/var/lib/myapp/querypatch", intent="List customer names")
+
+def customer_names(connection):
+    return execute_with_capture(
+        connection, "SELECT full_name FROM customers", on_failure=record_failure
+    ).fetchall()
+```
+
+Run the worker on demand or from a scheduler. It processes a batch of pending
+failures and prints the paths of its JSON reports.
+
+```sh
+python repair_worker.py /var/lib/myapp/querypatch --repo /path/to/app \
+  --database /path/to/test.db --adapter adapter --test python -m unittest discover
+```
+
+The worker loads the local model on the first repair and reuses it for the batch.
+Reports under `reports/` can be opened in the workbench when its report viewer
+is installed. The worker tests proposals without editing the app checkout.
+To apply an approved repair, pass its matching event under `processed/` to
+`repair_source.py` with `--apply` and the same intent and test settings. The
+source command reruns the checks before editing. Queue one app and test configuration per
+directory. Use `--bindings` for a batch that shares the same test bindings.
+Capture includes SQL text and the SQLite error. Keep the queue and reports
+private and use placeholders for sensitive SQL values.
+
 ## Reproduce the comparison
 
 Replay the stored outputs with Python 3.10 or newer and SQLite support. Run the commands from the repository root.
