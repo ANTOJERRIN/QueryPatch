@@ -23,7 +23,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div>
         <h1 id="page-title">SQLite query repair<span>.</span></h1>
-        <p>Get a corrected query and see what changed.</p>
+        <p>Review a suggested query or open a report from a source repair.</p>
       </div>
       <button class="secondary-button" type="button" id="example" disabled>
         <span class="example-mark" aria-hidden="true"></span> Load example
@@ -90,6 +90,15 @@
         </div>
       </section>
     </section>
+
+    <details class="source-report">
+      <summary>Source repair report</summary>
+      <p>Open the JSON report produced by the Python source repair command.</p>
+      <label for="report-file">Report file</label>
+      <input id="report-file" type="file" accept=".json,application/json">
+      <p id="report-message" role="status"></p>
+      <dl id="report-summary" hidden></dl>
+    </details>
 
     <footer class="footer">
       <p>Read-only SQLite 3</p>
